@@ -4,6 +4,19 @@ const show = (id, visible) => { $(id).hidden = !visible; };
 let tabId, target, options, polling, remote;
 const isThread = url => /^https:\/\/(www\.)?instagram\.com\/direct\/t\/\d+\/?(?:[?#].*)?$/.test(url);
 const app = "unthread:14";
+const runnerFiles = [
+  "runner/dom.js",
+  "runner/rows.js",
+  "runner/chat.js",
+  "runner/timing.js",
+  "runner/menus.js",
+  "runner/unsend.js",
+  "runner/indicator.js",
+  "runner/targets.js",
+  "runner/history.js",
+  "runner/scan.js",
+  "runner.js"
+];
 let channel = app;
 
 function panel(id) {
@@ -97,7 +110,9 @@ async function connect() {
         return display(previous.state);
       }
     }
-    await chrome.scripting.executeScript({ target: {tabId}, files: ["runner.js"] });
+    const existing = await request("inspect").catch(() => null);
+    if (existing) return display(existing);
+    await chrome.scripting.executeScript({ target: {tabId}, files: runnerFiles });
     await send("inspect");
   } catch {
     unavailable("Allow the extension to run on this tab and reopen it in the selected chat.");

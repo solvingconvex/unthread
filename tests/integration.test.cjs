@@ -590,6 +590,20 @@ for (const flag of ["lingering", "shell", "delayedRemoval"]) {
     assert.deepEqual(await page.evaluate(() => window.removed),[5]);
   });
 }
+test("popup reconnects to the same run and can stop it after repeated reloads",async () => {
+  await open("articles&immediate");
+  await start(2,"60");
+  await page.waitForFunction(() => window.removed.length === 1);
+  for (let i = 0; i < 2; i++) {
+    await popup.reload();
+    await popup.waitForSelector("#stop");
+    await popup.waitForFunction(() => document.getElementById("count").textContent === "1");
+  }
+  await popup.click("#stop");
+  assert.match(await done("Stopped"), /Stopped by you/);
+  assert.deepEqual(await page.evaluate(() => window.menus),[5]);
+  assert.deepEqual(await page.evaluate(() => window.removed),[5]);
+});
 test("previous active runner must be stopped before a second one can start",async () => {
   await open("articles");
   await popup.evaluate(async () => {
