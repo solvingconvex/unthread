@@ -1,0 +1,120 @@
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #131316;
+  --text: #f4f4f7;
+  --accent: #bba7ff;
+  --muted: #a7a7b5;
+  --line: #303037;
+  --soft: #202025;
+  --border: #40404a;
+}
+
+* { box-sizing: border-box }
+[hidden], p:empty { display: none !important }
+body {
+  width: 360px;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 "JetBrains Mono", monospace;
+}
+
+button, input { background: transparent; font: inherit; color: inherit }
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { background: var(--soft) }
+:focus-visible, .number:focus-within { outline: 2px solid #947aff; outline-offset: 2px }
+svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+header, .line, .ticks, .buttons, .switch { display: flex; align-items: center }
+header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  gap: 10px;
+  font-size: 17px;
+  letter-spacing: -.6px;
+}
+main { padding: 16px 20px 20px }
+h1, h2 { font-size: 16px; letter-spacing: -.5px; margin: 0 }
+p { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere }
+small, .ticks { color: var(--muted); font-size: 11px }
+.thread { margin-bottom: 20px }
+#name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#identifier { overflow-wrap: anywhere }
+#setup h2, .line { font-size: 13px; font-weight: 600; letter-spacing: 0 }
+.switch { margin-top: 9px; padding: 4px; gap: 4px; background: var(--soft); border-radius: 10px }
+.switch button { height: 34px; border: 0; border-radius: 7px; color: var(--muted); background: transparent }
+.switch button:hover { color: var(--accent) }
+.switch button[aria-pressed=true] { background: #383344; color: #d4c6ff }
+.mode { width: 174px; padding: 3px; margin: 0 }
+.mode button { height: 28px; font-size: 12px }
+.delay { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px }
+.slider { flex: 1; min-width: 0 }
+#randomDelay label[for] { color: var(--muted); font-size: 12px }
+#randomDelay label[for=maxSeconds] { margin-left: auto }
+
+.line, .ticks { justify-content: space-between }
+.line { margin-top: 18px }
+.number, #limit { width: 86px; height: 33px; background: var(--soft); border: 1px solid var(--border); border-radius: 7px }
+.number { display: flex; align-items: center; padding-right: 8px; font-size: 12px; color: var(--muted); font-weight: 400 }
+input[type=number] { text-align: center }
+.number input { width: 56px; border: 0; outline: 0; padding: 0 0 0 4px; color: var(--text); font-weight: 600; font-size: 13px }
+.number input::-webkit-inner-spin-button { appearance: none }
+#speed {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin: 0 0 3px;
+  cursor: pointer;
+}
+#speed::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 5px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--border) var(--fill));
+}
+#speed::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -5.5px;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.buttons, section > button, #activity > button { margin-top: 20px }
+.buttons { gap: 10px }
+#back { flex: 0 0 41% }
+.primary, .danger { color: #191429; border: 0; background: var(--accent) }
+.primary:hover { background: #cebeff }
+.danger { background: #ff91a3 }
+.danger:hover { background: #ffacba }
+.warning { color: #ffadba }
+.counts { display: grid; grid-template-columns: repeat(3,1fr); padding: 12px 0; margin: 14px 0; background: var(--soft); text-align: center; border-radius: 10px }
+.counts strong { font-size: 21px; display: block; color: var(--accent) }
+.counts div + div { border-left: 1px solid var(--line) }

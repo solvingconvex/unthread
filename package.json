@@ -1,0 +1,13 @@
+{
+  "name": "unthread",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/integration.test.cjs tests/background.test.cjs",
+    "icons": "node tests/icons.cjs",
+    "screenshots": "node tests/screenshots.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.61.1",
+    "puppeteer-core": "^24.43.1"
+  }
+}

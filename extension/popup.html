@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Unthread</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header>
+    <img src="icons/logo.png" width="36" height="36" alt="">
+    <strong>Unthread</strong>
+  </header>
+  <main>
+    <section id="unavailable">
+      <h1 id="emptyTitle">Looking for a chat…</h1>
+      <p id="reason" role="status"></p>
+      <button id="inbox" class="primary" hidden>Open Instagram inbox ↗</button>
+      <button id="retry" hidden>Try again</button>
+    </section>
+    <section id="ready" hidden>
+      <div class="thread">
+        <h1 id="name" dir="auto"></h1>
+        <small id="identifier"></small>
+      </div>
+      <div id="setup">
+        <h2>Messages</h2>
+        <div class="switch" role="group" aria-label="Messages to unsend">
+          <button id="all" aria-pressed="true">All from here</button>
+          <button id="latest" aria-pressed="false">Set a limit</button>
+        </div>
+        <div id="limitRow" class="line" hidden>
+          <label for="limit">Message limit</label>
+          <input type="number" id="limit" value="10" min="1" max="10000" required>
+        </div>
+        <div class="line">
+          <h2>Delay</h2>
+          <div class="switch mode" role="group" aria-label="Delay mode">
+            <button id="fixed" aria-pressed="true">Fixed</button>
+            <button id="random" aria-pressed="false">Random</button>
+          </div>
+        </div>
+        <div id="fixedDelay" class="delay">
+          <div class="slider">
+            <input type="range" aria-label="Fixed delay in seconds" id="speed" min="0" max="60" step="0.1" value="3">
+            <div class="ticks"><span>0 sec</span><span>60 sec</span></div>
+          </div>
+          <label class="number"><input type="number" aria-label="Delay in seconds" id="seconds" min="0" max="60" step="0.1" value="3" required>sec</label>
+        </div>
+        <div id="randomDelay" class="delay" hidden>
+          <label for="minSeconds">Min</label>
+          <label class="number"><input type="number" id="minSeconds" aria-label="Minimum delay in seconds" min="0" max="60" step="0.1" value="2" required>sec</label>
+          <label for="maxSeconds">Max</label>
+          <label class="number"><input type="number" id="maxSeconds" aria-label="Maximum delay in seconds" min="0" max="60" step="0.1" value="5" required>sec</label>
+        </div>
+        <div class="buttons">
+          <button id="review" class="primary">Review<svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div id="confirm" hidden>
+        <h2>Unsend for everyone?</h2>
+        <p id="summary"></p>
+        <p class="warning">This can’t be undone. Others may have seen or saved your messages.</p>
+        <div class="buttons">
+          <button id="back">Back</button>
+          <button id="start" class="danger">Unsend</button>
+        </div>
+      </div>
+      <div id="activity" hidden>
+        <h2 id="phase"></h2>
+        <div class="counts">
+          <div><strong id="count">0</strong><small>Unsent</small></div>
+          <div><strong id="checked">0</strong><small>Menus checked</small></div>
+          <div><strong id="skipped">0</strong><small>Unrecognized</small></div>
+        </div>
+        <p id="message" role="status"></p>
+        <p id="resumed"></p>
+        <p id="ignored"></p>
+        <button id="stop" class="danger">Stop</button>
+        <button id="reset" hidden>Back to settings</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

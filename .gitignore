@@ -1,0 +1,10 @@
+node_modules/
+.check-*/
+*.zip
+*.crx
+*.pem
+.env
+.env.*
+*.log
+Thumbs.db
+.DS_Store

@@ -1,0 +1,244 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fixture for Unthread</title>
+<style>
+  #feed {height:255px;overflow-y:auto;width:510px;margin:auto;}
+  [role=row] {height:84px;background:#eee}
+  .own {text-align:right;background:#dcddff}
+  .message > div {display:flex}
+  .message.own > div {flex-direction:row-reverse}
+  .message [role=article] {max-width:75%;min-width:65px}
+  #feed.articles {display:flex;flex-direction:column-reverse;overflow-y:scroll}
+  #feed.articles > div {flex:none}
+  #feed [role=group].message {height:84px}
+  [role=textbox], main > a {display:block;width:510px;margin:auto;height:32px}
+  [role=menu], [role=dialog], .portal {position:fixed;top:20px;left:5px;background:white}
+</style>
+<nav><div role="row"><button aria-label="More" onclick="window.bad++">Other conversation</button></div></nav>
+<main>
+  <div id="feed" role="grid" aria-label="Messages in conversation with Casey Rivera"></div>
+  <div contenteditable="true" role="textbox"></div>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+const feed = document.querySelector('#feed');
+window.bad = 0;
+window.removed = [];
+window.menus = [];
+window.times = [];
+window.hiddenAtRemoval = [];
+window.clippedClicks = 0;
+function action(name, onClick) {
+  const item = document.createElement('button');
+  item.textContent = name;
+  item.onclick = onClick;
+  return item;
+}
+function makeRow(id, owned) {
+  const el = document.createElement('div');
+  el.setAttribute('role','row');
+  el.id = 'm' + id;
+  if (owned) el.className = 'own';
+  el.innerHTML = '<span dir="auto">Unsend</span>';
+  const articles = params.has("articles");
+  const btn = document.createElement('div');
+  btn.setAttribute('role','button');
+  btn.setAttribute('aria-expanded','false');
+  btn.innerHTML = '<svg aria-label="See more options for message" width="30" height="18"><title>More</title><text y="12">...</text></svg>';
+  el.onmouseover = () => { if (!params.has("unknown")) el.append(btn); };
+  if (articles) {
+    el.setAttribute('role','group');
+    el.classList.add('message');
+    el.innerHTML = '<div><div role="article" tabindex="0">Example</div><div role="group" aria-label="Message actions" style="opacity:0"></div></div>';
+    btn.setAttribute("aria-haspopup","menu");
+    btn.setAttribute("aria-label","See more options for message sent earlier");
+    el.onmouseover = null;
+    el.querySelector('[aria-label="Message actions"]').append(btn);
+  }
+  let previous;
+  btn.onclick = () => {
+    if (previous && btn.getAttribute("aria-expanded")==="true") return previous();
+    if (params.has("tall")) {
+      const box = feed.getBoundingClientRect(), control = btn.getBoundingClientRect();
+      if (control.top < box.top || control.bottom > box.bottom) {
+        window.clippedClicks++;
+        btn.setAttribute("aria-expanded","true");
+        return;
+      }
+      if (btn.getAttribute("aria-expanded")==="true") {
+        btn.setAttribute("aria-expanded","false");
+        return;
+      }
+    }
+    window.menus.push(id);
+    const menu = document.createElement('div');
+    if (params.has('portal')) menu.className = 'portal';
+    else menu.setAttribute('role',articles?'dialog':'menu');
+    btn.setAttribute('aria-expanded','true');
+    const close = () => {
+      if (params.has("lingering") && !menu.dataset.dismissed) return;
+      if (articles) menu.parentElement.hidden = true;
+      else menu.remove();
+      btn.setAttribute('aria-expanded','false');
+    };
+    previous = close;
+    menu.onkeydown = e => {
+      if (e.key === 'Escape') {
+        menu.dataset.dismissed = "yes";
+        close();
+      }
+    };
+    menu.append(action('Forward', () => window.bad++), action('Delete for you', () => window.bad++));
+    if (owned) {
+      const remove = () => {
+        if (params.has('failure')) return;
+        window.removed.push(id);
+        window.hiddenAtRemoval.push(document.hidden);
+        window.times.push(performance.now());
+        if (params.has("shell")) {
+          el.replaceChildren();
+          el.style.height = "0";
+        } else el.remove();
+        if (window.afterRemoval) window.afterRemoval(id);
+      };
+      const unsend = action('Unsend', () => {
+        close();
+        if (params.has('immediate')) return remove();
+        const confirm = document.createElement('div');
+        confirm.setAttribute('role','dialog');
+        if (params.has("layers")) {
+          const backdrop = document.createElement("div");
+          backdrop.setAttribute("aria-hidden","true");
+          const copy = document.createElement("div");
+          copy.setAttribute("role","dialog");
+          for (const name of ["Forward","Copy","Translate","Pin","Unsend"]) {
+            const entry = document.createElement("div");
+            entry.setAttribute("role","button");
+            entry.textContent = name;
+            entry.onclick = () => window.bad++;
+            copy.append(entry);
+          }
+          backdrop.append(copy);
+          if (params.has("earlyMenu")) document.body.append(backdrop);
+          else setTimeout(() => document.body.append(backdrop,confirm), 90);
+          confirm.setAttribute("aria-modal","true");
+          const title = document.createElement("h2");
+          title.textContent = params.has("otherDialog") ? "Another action?" : "Unsend message?";
+          confirm.append(title);
+          if (params.has("duplicateConfirm")) confirm.append(action("Unsend", () => window.bad++));
+        }
+        confirm.append(action('Cancel', () => window.bad++), action(params.has('wrong') ? 'Delete' : 'Unsend', () => {
+          if (params.has('wrong')) window.bad++;
+          confirm.remove();
+          if (params.has("delayedRemoval")) setTimeout(remove,7200);
+          else remove();
+        }));
+        if (!params.has("layers") || params.has("earlyMenu")) setTimeout(() => document.body.append(confirm), 90);
+      });
+      if (params.has("slowOption")) setTimeout(() => menu.append(unsend),1100);
+      else if (!params.has("missOnce") || id !== 5 || window.menus.filter(n => n === id).length > 1) menu.append(unsend);
+    } else {
+      menu.append(action('Report', () => window.bad++));
+    }
+    if (articles) {
+      const wrapper = document.createElement('div');
+      wrapper.append(menu);
+      if (params.has("render")) setTimeout(() => document.body.append(wrapper),50);
+      else document.body.append(wrapper);
+      if (params.has("redrawOnce") && window.menus.length === 1) {
+        requestAnimationFrame(() => {
+          close();
+          window.redraw();
+          if (params.has("changed")) {
+            document.querySelectorAll('#feed [role="article"]').forEach(b => b.textContent = "Unrelated replacement");
+          }
+        });
+      }
+    } else document.body.append(menu);
+  };
+  return el;
+}
+for (let n=1;n<=8;n++) feed.append(makeRow(n,n%3 !== 0));
+if (params.has("articles")) {
+  feed.removeAttribute("role");
+  feed.removeAttribute("aria-label");
+  feed.className = "articles";
+  const list = document.createElement("div");
+  list.append(...feed.children);
+  feed.append(list);
+  const pane = document.createElement("div");
+  const main = document.querySelector("main");
+  pane.append(feed, main.querySelector('[role="textbox"]'));
+  main.innerHTML = '<a role="link"><h2 style="margin:0">Casey Rivera</h2></a>';
+  main.append(pane);
+  feed.scrollTop = -300;
+  if (params.has("tall")) {
+    for (const id of [4,5]) {
+      const row = document.querySelector("#m" + id);
+      row.style.height = "519px";
+      row.querySelector('[role=article]').style.height = "501px";
+      row.firstElementChild.style.alignItems = "center";
+    }
+    feed.style.height = "567px";
+    feed.scrollTop = -(3 * 84 + 410);
+    document.querySelector('#m5 [aria-haspopup=menu]').setAttribute('aria-expanded','true');
+  }
+}
+else
+feed.scrollTop = feed.scrollHeight;
+if (params.has("older")) feed.addEventListener("scroll", function load() {
+  if (feed.scrollTop > 1) return;
+  feed.removeEventListener("scroll", load);
+  setTimeout(() => feed.prepend(makeRow(0,true)), 650);
+});
+if (params.has("virtual")) {
+  const list = feed.firstElementChild;
+  const slots = new Map();
+  const sent = new Set([2, 4, 9, 15, 38, 39, 40]);
+  list.replaceChildren();
+  for (let n = 1; n <= 40; n++) {
+    const slot = document.createElement("div");
+    slot.style.height = "43px";
+    slots.set(n, slot);
+    list.append(slot);
+  }
+  const draw = window.redraw = () => {
+    const area = feed.getBoundingClientRect();
+    for (const [n,slot] of slots) {
+      const r = slot.getBoundingClientRect();
+      slot.replaceChildren();
+      if (r.bottom <= area.top || r.top >= area.bottom) continue;
+      const row = makeRow(n,sent.has(n));
+      row.removeAttribute("id");
+      row.style.height = "43px";
+      const changed = params.has("changed") && window.menus.length > 0;
+      row.querySelector('[role="article"]').textContent = changed ? "Unrelated replacement"
+        : params.has("repeat") ? "Same" : "Fixture " + n;
+      if (params.has("timestamp")) {
+        const outer = document.createElement("div");
+        const inner = document.createElement("div");
+        const stamp = document.createElement("div");
+        stamp.textContent = "Aug 21, 2026, 9:40 PM";
+        stamp.style.height = "16px";
+        row.style.height = "27px";
+        inner.append(stamp, row);
+        outer.append(inner);
+        slot.append(outer);
+      } else slot.append(row);
+    }
+  };
+  let rendering;
+  feed.addEventListener("scroll", () => {
+    clearTimeout(rendering);
+    for (const slot of slots.values()) slot.replaceChildren();
+    rendering = setTimeout(() => { draw(); window.readyToScan = true; }, 85);
+  });
+  window.afterRemoval = id => {
+    slots.get(id).remove();
+    slots.delete(id);
+    draw();
+  };
+  feed.scrollTop = -3 * 43;
+  draw();
+}
+</script>
